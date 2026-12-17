@@ -16,6 +16,8 @@ export interface UserPersonalia {
     modified: number;
 }
 
+export type PersonaliaName = Pick<UserPersonalia, 'firstname' | 'lastname'>;
+
 export interface UserPersonaliaInput {
     firstname: string;
     surname: string;

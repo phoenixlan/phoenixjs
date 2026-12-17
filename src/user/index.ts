@@ -23,6 +23,7 @@ interface UserConsent {
 
 export interface BaseUser {
 	uuid: string;
+	personalia: Personalia.PersonaliaName | null;
 	avatar_urls: {
 		sd: string;
 		hd: string;
@@ -31,6 +32,7 @@ export interface BaseUser {
 }
 
 export type BasicUserWithSecretFields = {
+	personalia: Personalia.UserPersonalia | null;
 	email: string;
 	created: number;
 	avatar_uuid: string | null;
@@ -354,7 +356,7 @@ export const getAuthenticationUrl = (callback: string, clientId: string) => {
 	return `${getApiServer()}/static/login.html?redirect_uri=${encodeURIComponent(callback)}&client_id=${encodeURIComponent(clientId)}`
 }
 
-export const getFullName = (personalia: Pick<Personalia.UserPersonalia, 'firstname' | 'lastname'>) => {
+export const getFullName = (personalia: Personalia.PersonaliaName) => {
 	return `${personalia.firstname} ${personalia.lastname}`
 }
 
