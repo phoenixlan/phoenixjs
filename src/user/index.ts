@@ -1,5 +1,7 @@
 import * as Oauth from './oauth'
 import * as MembershipPersonalia from './membership_personalia'
+import * as Personalia from './personalia'
+import * as EmailChallenge from './email_challenge'
 
 
 import { getApiServer } from '../meta/api';
@@ -21,9 +23,7 @@ interface UserConsent {
 
 export interface BaseUser {
 	uuid: string;
-	firstname: string;
-	lastname: string;
-	gender: string;
+	personalia: Personalia.PersonaliaName | null;
 	avatar_urls: {
 		sd: string;
 		hd: string;
@@ -32,16 +32,20 @@ export interface BaseUser {
 }
 
 export type BasicUserWithSecretFields = {
-	birthdate: string;
+	personalia: Personalia.UserPersonalia | null;
 	email: string;
-	phone: string;
+	created: number;
+	avatar_uuid: string | null;
 } & BaseUser;
 
 export type BasicUserWithMembershipPersonalia= {
-	birthdate: string;
+	uuid: string;
 	email: string;
+	tos_level: number;
+	created: number;
 	membership_personalia: MembershipPersonalia.MembershipPersonalia | null;
-} & BaseUser;
+	user_personalia: Personalia.UserPersonalia | null;
+};
 
 export type BasicUser = {
 } & BaseUser;
@@ -51,14 +55,11 @@ export type BasicUserWithPositionMappings = {
 } & BasicUser;
 
 export type FullUser = {
-	birthdate: string;
-	phone: string;
 	tos_level: number;
 	position_mappings: Array<PositionFacingPositionMapping>;
-	avatar_uuid?: string;
 
 	consents: Array<UserConsent>;
-} & BaseUser;
+} & BasicUserWithSecretFields;
 
 export interface DiscordMapping {
 	discord_id: string;
@@ -211,7 +212,7 @@ export const getUserMembershipStatus = async (uuid: string, year?: number) => {
 	return (await response.json()).is_member as boolean;
 }
 
-export const getUser = async (uuid: string) => {
+export const getUser = async (uuid: string): Promise<BasicUserWithPositionMappings | FullUser> => {
 	const response = await fetch(`${getApiServer()}/user/${uuid}`, {
 		method: 'GET',
 		headers: {
@@ -226,13 +227,12 @@ export const getUser = async (uuid: string) => {
 		throw new ApiGetError("We were unable to get information about this user.");
 	}
 
-	return await response.json() as FullUser;
+	return await response.json() as BasicUserWithPositionMappings | FullUser;
 }
 
-type ModifyUserKeys = "firstname" | "lastname" | "email" | "phone" | "guardian_phone" | "birthdate" | "gender";
 export const modifyUser = async (
     uuid: string,
-    values?: Record<ModifyUserKeys, string>) => {
+    values: { email: string }) => {
 	const response = await fetch(`${getApiServer()}/user/${uuid}`, {
 	method: 'PATCH',
 	headers: {
@@ -241,7 +241,7 @@ export const modifyUser = async (
 	},
 	body: JSON.stringify({
 		uuid,
-		...values
+		email: values.email
 	})})
 	
 	if (response.status === 403) {
@@ -297,7 +297,7 @@ export const searchUsers = async (query: string) => {
 		throw new AuthError("Unable to search");
 	}
 
-	return await response.json() as Array<BasicUser>;
+	return await response.json() as Array<BasicUserWithSecretFields>;
 }
 
 export const createDiscordMappingOauthUrl = async (uuid: string) => {
@@ -356,8 +356,8 @@ export const getAuthenticationUrl = (callback: string, clientId: string) => {
 	return `${getApiServer()}/static/login.html?redirect_uri=${encodeURIComponent(callback)}&client_id=${encodeURIComponent(clientId)}`
 }
 
-export const getFullName = (user: BasicUser) => {
-	return `${user.firstname} ${user.lastname}`
+export const getFullName = (personalia: Personalia.PersonaliaName) => {
+	return `${personalia.firstname} ${personalia.lastname}`
 }
 
-export { Oauth, MembershipPersonalia };
+export { Oauth, MembershipPersonalia, Personalia, EmailChallenge };
