@@ -44,7 +44,7 @@ export type BasicUserWithMembershipPersonalia= {
 	tos_level: number;
 	created: number;
 	membership_personalia: MembershipPersonalia.MembershipPersonalia | null;
-	user_personalia: Personalia.UserPersonalia | null;
+	personalia: Personalia.UserPersonalia | null;
 };
 
 export type BasicUser = {
@@ -252,37 +252,6 @@ export const modifyUser = async (
 	} 
 	else {
 		return await response.json();
-	}
-}
-
-export const getUserActivationState = async (uuid: string) => {
-	const response = await fetch(`${getApiServer()}/user/${uuid}/activation`, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-			...(await Oauth.getAuthHeaders())
-		}
-	})
-	if(response.status === 403) {
-		throw new ApiGetError("You do not have access to view a user's activation status.");
-	}
-	else if(!response.ok) {
-		throw new ApiGetError("We were unable to get this user's activation status.");
-	}
-
-	return (await response.json()).activated as boolean;
-}
-
-export const activateUser = async (uuid: string) => {
-	const response = await fetch(`${getApiServer()}/user/${uuid}/activation`, {
-		method: 'PATCH',
-		headers: {
-			'Content-Type': 'application/json',
-			...(await Oauth.getAuthHeaders())
-		}
-	})
-	if(!response.ok) {
-		throw new AuthError("Unable to activate this user.");
 	}
 }
 
